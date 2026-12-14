@@ -1,18 +1,25 @@
-## Getting Started
+# Controle de Lançamentos — Mini Projeto de Herança em Java
 
-Welcome to the VS Code Java world. Here is a guideline to help you get started to write Java code in Visual Studio Code.
+Aplicação local simples com **backend em Java puro** (`com.sun.net.httpserver.HttpServer`) e **frontend em HTML, CSS e JavaScript**, criada para praticar **herança** e **polimorfismo** na prática.
 
-## Folder Structure
+## Objetivo
 
-The workspace contains two folders by default, where:
+Demonstrar como uma classe base abstrata (`Lancamento`) centraliza atributos comuns (`id`, `descricao`, `valorTotal`) enquanto subclasses especializam regras de negócio:
 
-- `src`: the folder to maintain sources
-- `lib`: the folder to maintain dependencies
+- **`Lancamento` (`abstract`):** define o contrato comum e os métodos abstratos `getTipo()` e `valorMes()`.
+- **`LancamentoAvulso`:** representa um gasto único; o impacto no mês (`valorMes()`) corresponde ao valor total.
+- **`LancamentoParcelado`:** adiciona o atributo `parcelas` e sobrescreve `valorMes()` dividindo o valor total pela quantidade de parcelas.
 
-Meanwhile, the compiled output files will be generated in the `bin` folder by default.
+## Estrutura do Projeto
 
-> If you want to customize the folder structure, open `.vscode/settings.json` and update the related settings there.
-
-## Dependency Management
-
-The `JAVA PROJECTS` view allows you to manage your dependencies. More details can be found [here](https://github.com/microsoft/vscode-java-dependency#manage-dependencies).
+```text
+MiniProjetoJavaHeranca/
+ ├── src/
+ │    ├── Lancamento.java
+ │    ├── LancamentoAvulso.java
+ │    ├── LancamentoParcelado.java
+ │    └── App.java
+ ├── public/
+ │    └── index.html
+ ├── .gitignore
+ └── README.md
