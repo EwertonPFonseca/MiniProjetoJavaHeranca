@@ -1,0 +1,388 @@
+<!-- Declara que o documento utiliza HTML5 -->
+<!doctype html>
+<!-- Define o idioma principal da página -->
+<html lang="pt-BR">
+  <head>
+    <!-- Garante suporte correto a acentuação e caracteres especiais -->
+    <meta charset="UTF-8" />
+    <!-- Ajusta a escala em telas menores para deixar o layout responsivo -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <!-- Título exibido na aba do navegador -->
+    <title>Controle de Lançamentos</title>
+
+    <style>
+      /* Variáveis CSS centralizadas para facilitar ajustes de cores, bordas e sombras */
+      :root {
+        --bg: #f4f6f9;
+        --surface: #ffffff;
+        --surface-subtle: #f8fafc;
+        --text: #0f172a;
+        --muted: #64748b;
+        --border: #e2e8f0;
+        --primary: #2563eb;
+        --primary-hover: #1d4ed8;
+        --badge-avulso-bg: #e0f2fe;
+        --badge-avulso-text: #0369a1;
+        --badge-parcelado-bg: #ede9fe;
+        --badge-parcelado-text: #6d28d9;
+        --radius: 12px;
+        --shadow:
+          0 10px 25px -5px rgba(15, 23, 42, 0.06),
+          0 4px 10px -6px rgba(15, 23, 42, 0.04);
+      }
+
+      /* Reset básico de caixa para evitar cálculos inesperados de largura e padding */
+      * {
+        box-sizing: border-box;
+      }
+
+      /* Estilo geral do fundo e tipografia da aplicação */
+      body {
+        margin: 0;
+        padding: 2.5rem 1rem;
+        font-family:
+          "Inter",
+          system-ui,
+          -apple-system,
+          BlinkMacSystemFont,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        background-color: var(--bg);
+        color: var(--text);
+        line-height: 1.5;
+      }
+
+      /* Contêiner central que limita a largura e organiza os blocos em coluna */
+      .container {
+        max-width: 820px;
+        margin: 0 auto;
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      /* Cabeçalho da página */
+      .header h1 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        letter-spacing: -0.02em;
+      }
+
+      .header p {
+        margin: 0.25rem 0 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      /* Cartão branco padrão para formulário e tabela */
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 1.5rem;
+        box-shadow: var(--shadow);
+      }
+
+      /* Grade do formulário com duas colunas no desktop */
+      form {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem 1.25rem;
+      }
+
+      /* Grupo de rótulo + campo */
+      .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+
+      /* Faz o botão ocupar toda a largura da linha no grid */
+      .field-full {
+        grid-column: 1 / -1;
+      }
+
+      label {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: #334155;
+      }
+
+      /* Estilo unificado para select e inputs */
+      select,
+      input {
+        width: 100%;
+        padding: 0.65rem 0.75rem;
+        font-size: 0.95rem;
+        font-family: inherit;
+        color: var(--text);
+        background-color: var(--surface-subtle);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        transition:
+          border-color 0.15s ease,
+          box-shadow 0.15s ease,
+          background-color 0.15s ease;
+      }
+
+      /* Destaque visual quando o campo está em foco */
+      select:focus,
+      input:focus {
+        outline: none;
+        background-color: var(--surface);
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+      }
+
+      /* Botão principal de envio */
+      button[type="submit"] {
+        padding: 0.75rem 1.25rem;
+        font-size: 0.95rem;
+        font-weight: 600;
+        font-family: inherit;
+        color: #ffffff;
+        background-color: var(--primary);
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        transition:
+          background-color 0.15s ease,
+          transform 0.05s ease;
+      }
+
+      button[type="submit"]:hover {
+        background-color: var(--primary-hover);
+      }
+
+      button[type="submit"]:active {
+        transform: scale(0.99);
+      }
+
+      /* Permite rolagem horizontal em telas estreitas sem quebrar o layout */
+      .table-wrapper {
+        overflow-x: auto;
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.92rem;
+      }
+
+      th {
+        text-align: left;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--muted);
+        padding: 0.75rem 1rem;
+        border-bottom: 1px solid var(--border);
+        background-color: var(--surface-subtle);
+      }
+
+      td {
+        padding: 0.85rem 1rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+      }
+
+      /* Alinha valores monetários à direita para facilitar leitura */
+      th.num,
+      td.num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Remove a borda inferior da última linha da tabela */
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      /* Realce sutil ao passar o mouse sobre uma linha */
+      tbody tr:hover {
+        background-color: var(--surface-subtle);
+      }
+
+      /* Selos (badges) visuais para diferenciar Avulso e Parcelado */
+      .badge {
+        display: inline-block;
+        padding: 0.22rem 0.6rem;
+        font-size: 0.75rem;
+        font-weight: 700;
+        border-radius: 999px;
+        letter-spacing: 0.02em;
+      }
+
+      .badge-avulso {
+        background-color: var(--badge-avulso-bg);
+        color: var(--badge-avulso-text);
+      }
+
+      .badge-parcelado {
+        background-color: var(--badge-parcelado-bg);
+        color: var(--badge-parcelado-text);
+      }
+
+      /* Destaque para o valor mensal calculado pelo backend */
+      .valor-mes {
+        font-weight: 700;
+        color: var(--text);
+      }
+
+      /* Oculta campos condicionais (como o número de parcelas no modo Avulso) */
+      .oculto {
+        display: none;
+      }
+
+      /* Em telas menores que 640px, empilha o formulário em uma coluna */
+      @media (max-width: 640px) {
+        form {
+          grid-template-columns: 1fr;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="container">
+      <!-- Cabeçalho com título e subtítulo -->
+      <header class="header">
+        <h1>Lançamentos</h1>
+        <p>
+          Controle de gastos avulsos e parcelados com cálculo mensal no backend
+          Java.
+        </p>
+      </header>
+
+      <!-- Cartão do formulário de cadastro -->
+      <section class="card">
+        <form id="form-lancamento">
+          <div class="field">
+            <label for="tipo">Tipo</label>
+            <!-- Seleciona qual subclasse será criada no Java -->
+            <select id="tipo">
+              <option value="AVULSO">Avulso</option>
+              <option value="PARCELADO">Parcelado</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label for="descricao">Descrição</label>
+            <input
+              id="descricao"
+              type="text"
+              placeholder="Ex.: Mercado, Fone Bluetooth"
+              required
+            />
+          </div>
+
+          <div class="field">
+            <label for="valorTotal">Valor total (R$)</label>
+            <input
+              id="valorTotal"
+              type="number"
+              step="0.01"
+              min="0.01"
+              placeholder="0.00"
+              required
+            />
+          </div>
+
+          <!-- Exibido apenas quando o usuário escolhe "Parcelado" -->
+          <div id="campo-parcelas" class="field oculto">
+            <label for="parcelas">Parcelas</label>
+            <input id="parcelas" type="number" min="2" value="2" />
+          </div>
+
+          <div class="field field-full">
+            <button type="submit">Adicionar lançamento</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- Cartão da tabela de lançamentos -->
+      <section class="card table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Tipo</th>
+              <th>Descrição</th>
+              <th class="num">Total</th>
+              <th class="num">No mês</th>
+            </tr>
+          </thead>
+          <!-- Preenchido dinamicamente pelo JavaScript via /api/lancamentos -->
+          <tbody id="lista"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      // Referências aos elementos do DOM
+      const tipoSelect = document.getElementById("tipo");
+      const campoParcelas = document.getElementById("campo-parcelas");
+      const form = document.getElementById("form-lancamento");
+      const lista = document.getElementById("lista");
+
+      // Alterna a visibilidade do campo de parcelas conforme o tipo selecionado
+      tipoSelect.addEventListener("change", () => {
+        campoParcelas.classList.toggle(
+          "oculto",
+          tipoSelect.value !== "PARCELADO",
+        );
+      });
+
+      // Busca os lançamentos no backend Java e renderiza as linhas da tabela
+      async function carregarLancamentos() {
+        const resp = await fetch("/api/lancamentos");
+        const dados = await resp.json();
+        lista.innerHTML = "";
+
+        for (const item of dados) {
+          const isParcelado = item.tipo === "PARCELADO";
+          // Define a classe visual e o texto do badge de acordo com o tipo
+          const badgeClasse = isParcelado ? "badge-parcelado" : "badge-avulso";
+          const detalheTipo = isParcelado
+            ? `PARCELADO (${item.parcelas}x)`
+            : item.tipo;
+
+          const tr = document.createElement("tr");
+          tr.innerHTML = `
+          <td><span class="badge ${badgeClasse}">${detalheTipo}</span></td>
+          <td>${item.descricao}</td>
+          <td class="num">R$ ${Number(item.valorTotal).toFixed(2)}</td>
+          <td class="num valor-mes">R$ ${Number(item.valorMes).toFixed(2)}</td>
+        `;
+          lista.appendChild(tr);
+        }
+      }
+
+      // Envia o novo lançamento via POST sem recarregar a página
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const payload = {
+          tipo: tipoSelect.value,
+          descricao: document.getElementById("descricao").value,
+          valorTotal: Number(document.getElementById("valorTotal").value),
+          parcelas: Number(document.getElementById("parcelas").value),
+        };
+
+        await fetch("/api/lancamentos", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+
+        // Reseta o formulário, esconde o campo de parcelas e atualiza a tabela
+        form.reset();
+        campoParcelas.classList.add("oculto");
+        carregarLancamentos();
+      });
+
+      // Carrega os dados iniciais ao abrir a página
+      carregarLancamentos();
+    </script>
+  </body>
+</html>
